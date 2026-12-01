@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Token Health Check — Is this Solana token healthy?</title>
+<meta name="description" content="A beginner-friendly health check for Solana tokens, using live CoinGecko API data. Price, market cap, volume, liquidity signals and a plain-language verdict. Not financial advice.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🩺</span>
+      <div>
+        <h1>Token Health Check</h1>
+        <p class="tagline">Is this Solana token healthy? Live data, plain words.</p>
+      </div>
+    </div>
+    <button id="walletBtn" class="btn btn-wallet" type="button">Connect wallet</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero card">
+    <h2>Check any Solana token in seconds</h2>
+    <p class="lede">Type a token name, symbol or Solana mint address. We pull live data from the
+      CoinGecko API and turn it into a simple health score — no jargon, no fake numbers.</p>
+
+    <form id="searchForm" class="search-row" autocomplete="off">
+      <label class="sr-only" for="query">Token name, symbol or mint address</label>
+      <input id="query" type="text" placeholder="Try SOL, BONK, WIF — or paste a mint address"
+        spellcheck="false" required>
+      <button class="btn btn-primary" type="submit">Check health</button>
+    </form>
+
+    <div class="chips" id="popularChips" aria-label="Popular tokens">
+      <span class="chips-label">Popular:</span>
+    </div>
+
+    <p id="walletStatus" class="wallet-status">Wallet not connected. Connect Phantom or Solflare to see if you hold the token you check.</p>
+  </section>
+
+  <section id="statusBox" class="status-box" hidden></section>
+
+  <section id="result" class="result" hidden>
+    <article class="card token-card">
+      <div class="token-head">
+        <img id="tokenImg" class="token-img" alt="" hidden>
+        <div>
+          <h2 id="tokenName">—</h2>
+          <p class="token-sub"><span id="tokenSymbol">—</span> · Rank #<span id="tokenRank">—</span> · <span id="tokenUpdated">—</span></p>
+        </div>
+        <div class="price-block">
+          <div id="tokenPrice" class="price">—</div>
+          <div id="tokenChange24" class="change">—</div>
+        </div>
+      </div>
+
+      <div class="score-row">
+        <div class="score-ring" id="scoreRing" role="img" aria-label="Health score">
+          <span id="scoreValue">–</span><span class="score-max">/100</span>
+        </div>
+        <div class="score-text">
+          <div id="verdict" class="verdict">—</div>
+          <p id="verdictNote" class="verdict-note">—</p>
+        </div>
+      </div>
+
+      <dl class="stats">
+        <div><dt>Market cap</dt><dd id="statMcap">—</dd></div>
+        <div><dt>24h volume</dt><dd id="statVolume">—</dd></div>
+        <div><dt>Fully diluted value</dt><dd id="statFdv">—</dd></div>
+        <div><dt>Circulating supply</dt><dd id="statSupply">—</dd></div>
+        <div><dt>24h change</dt><dd id="statChange24">—</dd></div>
+        <div><dt>7d change</dt><dd id="statChange7d">—</dd></div>
+      </dl>
+
+      <h3>Why this score? Six checks</h3>
+      <ul id="checksList" class="checks"></ul>
+
+      <h3>Your holding</h3>
+      <p id="holdingBox" class="holding">Connect a wallet above to see if you hold this token.</p>
+
+      <h3>Price — last 7 days</h3>
+      <canvas id="chart" width="640" height="220" aria-label="7-day price chart"></canvas>
+      <p class="fine">Chart data: CoinGecko API, last 7 days, USD.</p>
+    </article>
+  </section>
+
+  <section class="card explainer">
+    <h2>How the score works</h2>
+    <p>Out of 100, from six live checks. Nothing is guessed — every number comes from the CoinGecko API at the moment you search. The score measures live market structure — liquidity, activity and stability — not a project's team, audits or long-term prospects.</p>
+    <ol class="how-list">
+      <li><strong>Size (20 pts)</strong> — bigger market cap usually means more people and money behind it.</li>
+      <li><strong>Trading activity (20 pts)</strong> — 24h volume compared with market cap. A token nobody trades is hard to sell.</li>
+      <li><strong>Stability (15 pts)</strong> — smaller 24h price swings score higher.</li>
+      <li><strong>Supply unlocked (15 pts)</strong> — how much of the total supply is already circulating.</li>
+      <li><strong>7-day steadiness (15 pts)</strong> — smaller 7-day swings score higher.</li>
+      <li><strong>Distance from peak (15 pts)</strong> — how far the price is below its all-time high.</li>
+    </ol>
+    <p><strong>70–100 Healthy</strong> · <strong>40–69 Caution</strong> · <strong>0–39 Risky</strong></p>
+    <p class="fine">This is an educational tool, not financial advice. A high score does not mean a token is safe, and a low score does not mean it will fail. Always do your own research.</p>
+    <p class="fine">Data: <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a> (public, no key in this app) · Solana balances: public Solana JSON-RPC (<code>api.mainnet-beta.solana.com</code>). Wallet connect is read-only — the app never asks you to sign a transaction.</p>
+  </section>
+</main>
+
+<footer class="wrap footer">
+  <p>Token Health Check — built for the Superteam “Long Tail” hackathon, Consumer Apps track. MIT licensed. Source on GitHub.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
