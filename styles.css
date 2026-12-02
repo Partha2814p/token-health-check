@@ -85,6 +85,14 @@ body {
 .wallet-status { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
 .wallet-status.connected { color: var(--accent); }
 
+.api-key { margin-top: 14px; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--card-2); }
+.api-key summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--muted); }
+.api-key summary:hover { color: var(--text); }
+.api-key-row { margin-top: 10px; }
+.api-key-row input { flex: 1 1 220px; padding: 10px 12px; }
+.api-key-row .btn { padding: 10px 14px; font-size: 14px; }
+.api-key .fine { margin: 8px 0 0; }
+
 .status-box {
   border-radius: var(--radius);
   padding: 14px 18px;

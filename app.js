@@ -2,9 +2,10 @@
  *
  * Data sources (live only, no mock data, no API key in this file):
  *  - CoinGecko public API v3: https://api.coingecko.com/api/v3
- *    (no key needed for /search, /coins/markets, /coins/{id}/market_chart,
- *     /coins/list. The CoinGecko onchain endpoints DO require a key, so
- *     mint-address lookup uses /coins/list?include_platform=true instead.)
+ *    (works without a key. An optional CoinGecko API key can be typed
+ *    into the box on the page — it is stored ONLY in that visitor's
+ *    browser (localStorage) and sent as a request header, never written
+ *    into this code or the repo, so it stays private.)
  *  - Solana public JSON-RPC: https://api.mainnet-beta.solana.com
  *    (read-only getBalance / getTokenAccountsByOwner. No transaction is
  *    ever sent, and nothing is ever signed.)
@@ -37,6 +38,13 @@ var POPULAR = [
 var coinListCache = null;      // /coins/list?include_platform=true, fetched once
 var walletAddress = null;      // connected Solana address, or null
 var currentToken = null;       // { market, mint, onSolana } for the shown token
+
+/* Optional CoinGecko API key, stored ONLY in this browser's localStorage
+ * (key 'thc-cg-api-key'). It is never in this code or the repo. A key
+ * raises CoinGecko's rate limit (Analyst plan keys are demo keys, sent
+ * as x-cg-demo-api-key). */
+var cgApiKey = '';
+try { cgApiKey = localStorage.getItem('thc-cg-api-key') || ''; } catch (e) { /* private mode */ }
 
 var $ = function (id) { return document.getElementById(id); };
 
@@ -93,7 +101,8 @@ function cgErrorMessage(err) {
   var msg = String((err && err.message) || err || '');
   if (/429/.test(msg)) {
     return 'CoinGecko is rate-limiting requests right now (free public API). ' +
-      'Wait about a minute and try again. No data is shown because no live data was returned.';
+      'Wait about a minute and try again — or paste your CoinGecko API key in the box below ' +
+      'and the app will use your higher limit. No data is shown because no live data was returned.';
   }
   if (/network|fetch|failed/i.test(msg)) {
     return 'Could not reach the CoinGecko API. Check your connection and try again. No data is shown because no live data was returned.';
@@ -103,12 +112,57 @@ function cgErrorMessage(err) {
 
 /* ---------- CoinGecko ---------- */
 
-function cgFetch(path) {
-  return fetch(CG_BASE + path, { headers: { Accept: 'application/json' } })
+/* One CoinGecko request. On a 429 (rate limit) it waits and retries
+ * twice (about 8s, then about 25s — or the Retry-After the server asks
+ * for), so a short burst of searches does not fail straight away. */
+function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+
+function cgFetch(path, attempt) {
+  attempt = attempt || 0;
+  var headers = { Accept: 'application/json' };
+  if (cgApiKey) headers['x-cg-demo-api-key'] = cgApiKey;
+  return fetch(CG_BASE + path, { headers: headers })
     .then(function (res) {
+      if (res.status === 429 && attempt < 2) {
+        var wait = 8000;
+        var retryAfter = res.headers && res.headers.get ? res.headers.get('Retry-After') : null;
+        if (retryAfter && !isNaN(Number(retryAfter))) wait = Math.min(Number(retryAfter) * 1000, 60000);
+        else if (attempt === 1) wait = 25000;
+        return sleep(wait).then(function () { return cgFetch(path, attempt + 1); });
+      }
       if (!res.ok) throw new Error('CoinGecko HTTP ' + res.status + ' on ' + path);
       return res.json();
     });
+}
+
+/* ---------- API key box (browser only, never in the repo) ---------- */
+
+function updateKeyStatus() {
+  var el = $('apiKeyStatus');
+  if (!el) return;
+  el.textContent = cgApiKey
+    ? 'Key saved in this browser only (ending …' + cgApiKey.slice(-4) + '). It is never sent to our server or saved in the repo — remove it any time with the Remove button.'
+    : 'No key saved. The app works without one, but the free public API is rate-limited, so busy moments can show the error above.';
+}
+
+function saveApiKey() {
+  var input = $('apiKeyInput');
+  var key = input.value.trim();
+  if (!key) { $('apiKeyStatus').textContent = 'Paste your CoinGecko API key first.'; return; }
+  cgApiKey = key;
+  try { localStorage.setItem('thc-cg-api-key', key); } catch (e) { /* private mode */ }
+  input.value = '';
+  coinListCache = null; // re-fetch under the key's higher limit
+  updateKeyStatus();
+  showStatus('API key saved in this browser. Try your token again — it now uses your higher CoinGecko limit.', '');
+}
+
+function clearApiKey() {
+  cgApiKey = '';
+  try { localStorage.removeItem('thc-cg-api-key'); } catch (e) { /* private mode */ }
+  coinListCache = null;
+  updateKeyStatus();
+  showStatus('API key removed from this browser. The app is back on the free public API.', '');
 }
 
 function getCoinList() {
@@ -490,6 +544,12 @@ function checkTokenById(t) {
 
 document.addEventListener('DOMContentLoaded', function () {
   buildChips();
+  updateKeyStatus();
+  $('apiKeySave').addEventListener('click', saveApiKey);
+  $('apiKeyClear').addEventListener('click', clearApiKey);
+  $('apiKeyInput').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); saveApiKey(); }
+  });
   $('searchForm').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var q = $('query').value.trim();

@@ -38,6 +38,22 @@
       <span class="chips-label">Popular:</span>
     </div>
 
+    <details class="api-key" id="apiKeyBox">
+      <summary>CoinGecko API key (optional — stops the rate-limit error)</summary>
+      <p class="fine">The free public API only allows a few requests a minute, so busy moments
+        show a rate-limit error. If you have a CoinGecko API key (for example the free
+        Analyst key from the Long Tail hackathon), paste it here and the app will use your
+        higher limit. The key is stored <strong>only in this browser</strong> — it is never
+        sent to our server and never saved in the app's code or GitHub repo. Remove it any time.</p>
+      <div class="search-row api-key-row">
+        <label class="sr-only" for="apiKeyInput">CoinGecko API key</label>
+        <input id="apiKeyInput" type="password" placeholder="Paste your CoinGecko API key" spellcheck="false" autocomplete="off">
+        <button id="apiKeySave" class="btn" type="button">Save key</button>
+        <button id="apiKeyClear" class="btn" type="button">Remove</button>
+      </div>
+      <p id="apiKeyStatus" class="fine"></p>
+    </details>
+
     <p id="walletStatus" class="wallet-status">Wallet not connected. Connect Phantom or Solflare to see if you hold the token you check.</p>
   </section>
 
@@ -101,7 +117,7 @@
     </ol>
     <p><strong>70–100 Healthy</strong> · <strong>40–69 Caution</strong> · <strong>0–39 Risky</strong></p>
     <p class="fine">This is an educational tool, not financial advice. A high score does not mean a token is safe, and a low score does not mean it will fail. Always do your own research.</p>
-    <p class="fine">Data: <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a> (public, no key in this app) · Solana balances: public Solana JSON-RPC (<code>api.mainnet-beta.solana.com</code>). Wallet connect is read-only — the app never asks you to sign a transaction.</p>
+    <p class="fine">Data: <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a> (public; an optional API key is stored only in your browser, never in this app's code) · Solana balances: public Solana JSON-RPC (<code>api.mainnet-beta.solana.com</code>). Wallet connect is read-only — the app never asks you to sign a transaction.</p>
   </section>
 </main>
 
